@@ -1,0 +1,35 @@
+// ═══ Treasury Dashboard — Google Drive backend ═══
+// Stores the entire dashboard database as ONE JSON file in your Google Drive.
+
+const DB_FILENAME = 'treasury_dashboard_data.json';
+
+// Serves the dashboard HTML when the Web App URL is opened.
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('نظام إدارة الخزينة والمدفوعات')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// Finds the existing data file in Drive, or null if it doesn't exist yet.
+function _findDbFile_() {
+  const files = DriveApp.getFilesByName(DB_FILENAME);
+  return files.hasNext() ? files.next() : null;
+}
+
+// Called from the dashboard on load: returns the saved JSON string, or null if none exists.
+function getDB() {
+  const file = _findDbFile_();
+  if (!file) return null;
+  return file.getBlob().getDataAsString();
+}
+
+// Called from the dashboard on every save: overwrites the Drive file with the latest data.
+function saveDB(jsonString) {
+  const file = _findDbFile_();
+  if (file) {
+    file.setContent(jsonString);
+  } else {
+    DriveApp.createFile(DB_FILENAME, jsonString, MimeType.PLAIN_TEXT);
+  }
+  return true;
+}
